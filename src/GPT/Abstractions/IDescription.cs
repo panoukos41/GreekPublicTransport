@@ -23,11 +23,9 @@ public class Description
 
     public override string ToString() => Language.Current.Name switch
     {
-        nameof(Language.Greek) => Greek ?? English ?? emptyDescription,
-        _ => English ?? emptyDescription
+        nameof(Language.Greek) => Greek ?? English ?? string.Empty,
+        _ => English ?? string.Empty
     };
-
-    private const string emptyDescription = "Empty Description!";
 
     public static implicit operator string(Description d) => d.ToString();
 }

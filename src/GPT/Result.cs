@@ -1,102 +1,101 @@
 ﻿using Dunet;
 using System.Diagnostics.CodeAnalysis;
-using System.Reactive.Linq;
+using System.Reactive;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace GPT;
 
-public sealed record Er
+/// <summary>
+/// A format similar to ProblemDetails with some extras.
+/// </summary>
+public sealed record Problem
 {
-    public required string Error { get; init; }
+    /// <summary>
+    /// The type of this problem eg: 'NotFound'.
+    /// </summary>
+    public required string Type { get; set; } = string.Empty;
 
-    public required string Reason { get; init; }
+    /// <summary>
+    /// A short, summary of the problem type.
+    /// </summary>
+    public required string Title { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The HTTP status code.
+    /// </summary>
+    public int? Status { get; set; }
+
+    /// <summary>
+    /// An explanation specific to this occurrence of the problem.
+    /// </summary>
+    public string? Detail { get; set; }
+
+    /// <summary>
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public JsonDocument? Metadata { get; set; }
+    public Dictionary<string, JsonElement>? Metadata { get; set; }
 
-    public Er()
+    /// <summary>
+    /// Returns true when <see cref="Type"/> equals <typeparamref name="TException"/> as is (no namespace included).
+    /// </summary>
+    /// <typeparam name="TException">The exception to check for.</typeparam>
+    public bool Is<TException>() => typeof(TException).Name == Type;
+
+    public Problem()
     {
     }
 
     [SetsRequiredMembers]
-    public Er(Exception ex)
+    public Problem(string type, string title, int? status = null, string? detail = null, Dictionary<string, JsonElement>? metadata = null)
     {
-        Error = ex.GetType().Name;
-        Reason = ex.Message;
-    }
-
-    [SetsRequiredMembers]
-    public Er(string error, string reason, JsonDocument? metadata = null)
-    {
-        Error = error;
-        Reason = reason;
+        Type = type;
+        Title = title;
+        Status = status;
+        Detail = detail;
         Metadata = metadata;
     }
 
-    public bool Equals(Er? other)
+    [SetsRequiredMembers]
+    public Problem(Exception ex)
     {
-        return Error == other?.Error;
+        var exType = ex.GetType();
+        Type = exType.Name;
+        Title = exType.FullName ?? string.Empty;
+        Detail = ex.Message;
     }
 
-    public bool Is<TException>() where TException : Exception
+    /// <inheritdoc/>
+    public bool Equals(Problem? other)
     {
-        return Error == typeof(TException).Name;
+        return Type == other?.Type;
     }
 
+    /// <inheritdoc/>
     public override int GetHashCode()
     {
-        return Error.GetHashCode();
+        return Type.GetHashCode();
     }
 
-    public static Er Empty { get; } = new()
-    {
-        Error = string.Empty,
-        Reason = string.Empty,
-        Metadata = null,
-    };
+    public static implicit operator Problem(Exception ex) => new(ex);
+}
+
+/// <summary>
+/// Makrer interface for the <see cref="Result{T}"/> DU.
+/// </summary>
+public interface IResultDU
+{
 }
 
 [Union, JsonConverter(typeof(ResultJsonConverter))]
-public abstract partial record Result<T> where T : notnull
+public abstract partial record Result<T> : IResultDU where T : notnull
 {
-    public static implicit operator Result<T>(T Value) => new Ok(Value);
-
     public static implicit operator Result<T>(Exception ex) => new Er(ex);
-
-    public static implicit operator Result<T>(GPT.Er er) => new Er(er);
 
     public partial record Ok(T Value);
 
-    public partial record Er
-    {
-        public GPT.Er Value { get; }
-
-        public string Error => Value.Error;
-
-        public string Reason => Value.Reason;
-
-        public JsonDocument? Metadata => Value.Metadata;
-
-        public Er(Exception ex)
-        {
-            Value = new(ex);
-        }
-
-        public Er(GPT.Er er)
-        {
-            Value = er;
-        }
-
-        [JsonConstructor]
-        public Er(string error, string reason, JsonDocument? metadata = null)
-        {
-            Value = new(error, reason, metadata);
-        }
-
-        public static implicit operator GPT.Er(Result<T>.Er er) => er.Value;
-    }
+    public partial record Er(Problem Problem);
 
     public bool IsOk() => this is Result<T>.Ok;
 
@@ -153,55 +152,52 @@ public abstract partial record Result<T> where T : notnull
         var er = (Result<T>.Er)this;
         var erOther = other as Result<T>.Er;
 
-        return er.Error == erOther?.Error;
+        return er.Problem == erOther?.Problem;
     }
 
-    public virtual bool Equals(GPT.Er? other)
+    public virtual bool Equals(T? other)
     {
-        return IsEr(out var er) && er.Error == other?.Error;
+        return other is { } && IsOk(out var ok) && EqualityComparer<T>.Default.Equals(ok, other);
     }
 
-    public override int GetHashCode()
+    public virtual bool Equals(Problem? other)
     {
-        return Match(
-            static ok => ok.Value.GetHashCode(),
-            static er => er.Error.GetHashCode());
+        return other is { } && IsEr(out var er) && er.Problem == other;
     }
+
+    public override int GetHashCode() => Match(
+        static ok => ok.Value.GetHashCode(),
+        static er => er.Problem.GetHashCode()
+    );
 }
 
-public static class ResultMixins
+public sealed class ResultObserver<T> : ObserverBase<Result<T>> where T : notnull
 {
-    public static IDisposable MatchSubscribe<T>(
-        this IObservable<Result<T>> observable,
-        Action<Result<T>.Ok> ok,
-        Action<Result<T>.Er> er)
-        where T : notnull
+    private readonly Action<T> okAction;
+    private readonly Action<Problem> erAction;
+
+    public ResultObserver(Action<T> ok, Action<Problem> er)
     {
-        return observable
-            .Catch<Result<T>, Exception>(static ex => Observable.Return<Result<T>>(ex))
-            .Subscribe(result => result.Match(ok, er));
+        okAction = ok;
+        erAction = er;
     }
 
-    public static IObservable<Result<T>> MatchDo<T>(
-        this IObservable<Result<T>> observable,
-        Action<Result<T>.Ok> ok,
-        Action<Result<T>.Er> er)
-        where T : notnull
+    protected override void OnNextCore(Result<T> value)
     {
-        return observable
-            .Catch<Result<T>, Exception>(static ex => Observable.Return<Result<T>>(ex))
-            .Do(result => result.Match(ok, er));
+        value.Match(
+            this,
+            static (obs, ok) => obs.okAction(ok.Value),
+            static (obs, er) => obs.erAction(er.Problem)
+        );
     }
 
-    public static IObservable<TResult> Match<T, TResult>(
-        this IObservable<Result<T>> observable,
-        Func<Result<T>.Ok, TResult> ok,
-        Func<Result<T>.Er, TResult> er)
-        where T : notnull
+    protected override void OnErrorCore(Exception error)
     {
-        return observable
-            .Catch<Result<T>, Exception>(static ex => Observable.Return<Result<T>>(ex))
-            .Select(result => result.Match(ok, er));
+        erAction(error);
+    }
+
+    protected override void OnCompletedCore()
+    {
     }
 }
 
