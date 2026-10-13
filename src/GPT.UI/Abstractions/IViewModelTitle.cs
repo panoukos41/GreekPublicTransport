@@ -2,5 +2,5 @@
 
 public interface IViewModelTitle
 {
-    string? Title { get; }
+    IObservable<string?> Title { get; }
 }

@@ -7,7 +7,7 @@ namespace GPT.UI.Android.Common;
 using Fragment = AndroidX.Fragment.App.Fragment;
 using Toolbar = AndroidX.AppCompat.Widget.Toolbar;
 
-public class RecyclerFragment : Fragment
+public sealed class RecyclerFragment : Fragment
 {
     private readonly Subject<(int dx, int dy)> _whenScroll = new();
 
@@ -88,9 +88,6 @@ public class RecyclerFragment : Fragment
             }
         }
     }
-
-    //public void setEmptyView(int layout)
-    //public void setEmptyViewAnimations(int enterAnimation, int exitAnimation)
 }
 
 public static class RecyclerFragmentMixins

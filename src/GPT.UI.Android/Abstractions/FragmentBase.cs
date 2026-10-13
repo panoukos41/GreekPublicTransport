@@ -36,9 +36,11 @@ public abstract class FragmentBase<TViewModel> : ReactiveUI.AndroidX.ReactiveFra
     /// <inheritdoc/>
     public override sealed View OnCreateView(LayoutInflater inflater, ViewGroup? container, Bundle? savedInstanceState)
     {
-        var view = inflater.Inflate(layoutId, container, false)!;
+        var view = inflater.Inflate(layoutId, container, false);
+        ArgumentNullException.ThrowIfNull(view);
+
         OnCreateView(view, savedInstanceState, disposables);
-        return view!;
+        return view;
     }
 
     public virtual void OnCreateView(View view, Bundle? savedInstanceState, CompositeDisposable disposables)

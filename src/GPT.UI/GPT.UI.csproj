@@ -8,7 +8,7 @@
   <ItemGroup>
     <PackageReference Include="Jab" Version="0.8.6" PrivateAssets="All" />
     <PackageReference Include="P41.Navigation" Version="1.6.0-beta.1" />
-    <PackageReference Include="ReactiveUI.Fody" Version="18.4.34" />
+    <PackageReference Include="ReactiveUI.Fody" Version="19.4.1" />
   </ItemGroup>
 
   <ItemGroup>

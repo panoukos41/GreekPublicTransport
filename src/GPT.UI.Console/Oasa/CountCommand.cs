@@ -4,7 +4,7 @@ public class CountCommand : AsyncCommand
 {
     public override async Task<int> ExecuteAsync(CommandContext context)
     {
-        //var storage = App.Resolve<IStorage>();
+        //var storage = App.Resolve<ICacheStorage>();
 
         var lines = 0;
         var schedules = 0;

@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Material3.CardView.Outlined"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/dp_4">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/textView"
+        android:text="Description"
+        android:textSize="@dimen/text"
+        android:textStyle="bold"
+        android:textColor="?attr/colorOnSurface"
+        android:background="?attr/colorSurface"
+        android:gravity="start|center"
+        android:paddingStart="@dimen/dp_6"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+    />
+</com.google.android.material.card.MaterialCardView>

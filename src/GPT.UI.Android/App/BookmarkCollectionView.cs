@@ -3,9 +3,9 @@
 namespace GPT.App;
 
 // todo: Implement
-public class BookmarkCollectionView : FragmentBase<BookmarkCollectionViewModel>
+public sealed class BookmarkCollectionView : FragmentBase<BookmarkCollectionViewModel>
 {
-    public BookmarkCollectionView() : base(R.Layout.bookmarkcollectionview)
+    public BookmarkCollectionView() : base(R.Layout.App_BookmarkCollectionView)
     {
     }
 }

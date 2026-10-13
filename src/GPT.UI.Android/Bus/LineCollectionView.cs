@@ -1,48 +1,42 @@
 ﻿using Android.Views;
 using AndroidX.RecyclerView.Widget;
 using Google.Android.Material.Divider;
-using Google.Android.Material.TextField;
 using GPT.Abstractions;
 using GPT.UI.Android.Common;
-using ReactiveUI;
 
 namespace GPT.Bus;
 
-using View = View;
-
-// todo: Test
-public class LineCollectionView : FragmentBase<LineCollectionViewModel>, IViewAction
+public sealed class LineCollectionView : FragmentBase<LineCollectionViewModel>, IViewSearch, IViewIsLoading
 {
-    public LineCollectionView() : base(R.Layout.linecollectionview)
+    public ViewSearch Search { get; }
+
+    public IObservable<bool> IsLoading { get; }
+
+    public LineCollectionView() : base(R.Layout.Bus_LineCollectionView)
     {
+        IsLoading = ViewModel!.GetLines.IsExecuting;
+        Search = new()
+        {
+            Search = (search) => ViewModel.Search = search,
+            Adapter = ViewModel!.Lines.ToRecyclerAdapter(
+                resource: R.Layout.Bus_LineCollectionView_Item,
+                onBind: (v, line, d) =>
+                {
+                    v.FindViewById<TextView>(R.Id.title)!.Text = line.Name;
+                    v.FindViewById<TextView>(R.Id.description)!.Text = line.Description;
+                },
+                clickedItem: line => Services.Resolve<INavigationHost>().NavigateToLine(line.Id))
+        };
     }
 
     private RecyclerAdapter<Line>? _lineAdapter;
 
-    public ViewAction Action { get; } = new()
-    {
-        Name = "Search",
-        Icon = R.Drawable.ic_search,
-        Command = null
-    };
-
     public override void OnCreateView(View view, Bundle? savedInstanceState, CompositeDisposable disposables)
     {
-        var recycler = view.FindViewById<RecyclerView>(R.Id.recyclerView)!;
-        var searchField = view.FindViewById<TextInputLayout>(R.Id.searchField)!;
+        var recycler = (RecyclerView)view;
 
-        searchField.EditText.Events()
-            .TextChanged
-            .BindTo(ViewModel, vm => vm.Search)
-            .DisposeWith(disposables);
-
-        Action.Command = ReactiveCommand.Create(() =>
-        {
-            searchField.Visibility = ViewStates.Visible;
-        });
-
-        _lineAdapter ??= ViewModel!.Lines.ToRecyclerAdapter(
-            resource: R.Layout.linecollectionview_item,
+        _lineAdapter ??= ViewModel!.Lines.FirstAsync().ToRecyclerAdapter(
+            resource: R.Layout.Bus_LineCollectionView_Item,
             onBind: (v, line, d) =>
             {
                 v.FindViewById<TextView>(R.Id.title)!.Text = line.Name;
@@ -53,7 +47,9 @@ public class LineCollectionView : FragmentBase<LineCollectionViewModel>, IViewAc
         recycler.Setup(view);
         recycler.AddItemDecoration(new MaterialDividerItemDecoration(Context!, LinearLayoutManager.Vertical)
         {
-            LastItemDecorated = false
+            LastItemDecorated = false,
+            DividerInsetStart = 16.ToDp(Resources.DisplayMetrics!),
+            DividerInsetEnd = 16.ToDp(Resources.DisplayMetrics!)
         });
         recycler.SetAdapter(_lineAdapter);
     }

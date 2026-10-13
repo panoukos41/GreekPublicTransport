@@ -23,7 +23,7 @@ public sealed record MenuGroup(int Key, string? Text = null)
     public override int GetHashCode() => HashCode.Combine(Key);
 }
 
-public class BottomSheetMenu<TKey> : BottomSheetDialogFragment, ICollection<MenuItem<TKey>>
+public sealed class BottomSheetMenu<TKey> : BottomSheetDialogFragment, ICollection<MenuItem<TKey>>
      where TKey : notnull
 {
     private readonly HashSet<MenuItem<TKey>> _inner = new();
@@ -47,7 +47,7 @@ public class BottomSheetMenu<TKey> : BottomSheetDialogFragment, ICollection<Menu
 
     public override View? OnCreateView(LayoutInflater inflater, ViewGroup? container, Bundle? savedInstanceState)
     {
-        var view = inflater.Inflate(R.Layout.bottomsheetmenu, container, false)!;
+        var view = inflater.Inflate(R.Layout.Components_BottomSheetMenu, container, false)!;
         var parent = (LinearLayout)view;
         var defaultGroup = new MenuGroup(int.MaxValue, null);
 
@@ -79,7 +79,7 @@ public class BottomSheetMenu<TKey> : BottomSheetDialogFragment, ICollection<Menu
     private static void AddDivider(LayoutInflater inflater, LinearLayout parent)
     {
         //var divider = inflater.Inflate(R.Layout.c_bottom_menu_sheet_divider, parent, false)!;
-        var divider = inflater.Inflate(R.Layout.bottomsheetmenu_divider, parent, false)!;
+        var divider = inflater.Inflate(R.Layout.Components_BottomSheetMenu_Divider, parent, false)!;
         parent.AddView(divider);
     }
 
@@ -88,7 +88,7 @@ public class BottomSheetMenu<TKey> : BottomSheetDialogFragment, ICollection<Menu
         if (group is { Text.Length: > 0 })
         {
             //var textView = (MaterialTextView)inflater.Inflate(R.Layout.c_bottom_menu_sheet_group_name, parent, false)!;
-            var textView = (MaterialTextView)inflater.Inflate(R.Layout.bottomsheetmenu_group_name, parent, false)!;
+            var textView = (MaterialTextView)inflater.Inflate(R.Layout.Components_BottomSheetMenu_Group_Name, parent, false)!;
             textView.Text = group.Text;
             parent.AddView(textView);
         }
@@ -97,7 +97,7 @@ public class BottomSheetMenu<TKey> : BottomSheetDialogFragment, ICollection<Menu
     private void AddButton(LayoutInflater inflater, LinearLayout parent, MenuItem<TKey> item)
     {
         //var button = (MaterialButton)inflater.Inflate(R.Layout.c_bottom_menu_sheet_item, parent, false)!;
-        var button = (MaterialButton)inflater.Inflate(R.Layout.bottomsheetmenu_item, parent, false)!;
+        var button = (MaterialButton)inflater.Inflate(R.Layout.Components_BottomSheetMenu_Item, parent, false)!;
         button.Text = item.Text;
         button.Enabled = item.Enabled;
         button.Events().Click

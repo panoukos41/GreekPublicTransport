@@ -3,8 +3,6 @@ using AndroidX.RecyclerView.Widget;
 
 namespace GPT.UI.Android.Common;
 
-using View = global::Android.Views.View;
-
 /// <summary>
 /// An adapter for the Android <see cref="RecyclerView"/>.
 /// </summary>
@@ -167,7 +165,7 @@ public static class RecyclerAdapterMixins
         Action<int>? longClickedIndex = null,
         Action<T>? clickedItem = null,
         Action<T>? longClickedItem = null)
-        => new(resource, backingList)
+        => new(resource, backingList.ObserveOnMain())
         {
             OnBind = onBind,
             ClickedIndex = clickedIndex,

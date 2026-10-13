@@ -2,12 +2,11 @@
 
 namespace GPT.Abstractions;
 
-public class ActivityBase : AppCompatActivity
+public abstract class ActivityBase : AppCompatActivity
 {
-    private Dictionary<int, Android.Views.View> cachedViews = new();
+    private readonly Dictionary<int, Android.Views.View> cachedViews = new();
 
-    internal TView FindCachedView<TView>(int id)
-        where TView : Android.Views.View
+    protected TView FindCachedView<TView>(int id) where TView : Android.Views.View
     {
         if (cachedViews.ContainsKey(id))
             return (TView)cachedViews[id];

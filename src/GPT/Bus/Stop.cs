@@ -42,7 +42,7 @@ public record Stop : Entity<StopId>, IDescription
 /// </summary>
 /// <remarks>
 /// <see cref="ToString"/> returns a string for display,
-/// if this is null you can use the static <see cref="String"/>
+/// if this is null you can use the const <see cref="Empty"/>
 /// </remarks>
 [DebuggerDisplay("Id: {RouteId}, Display: {Display}")]
 public sealed record RouteArrival
@@ -54,9 +54,9 @@ public sealed record RouteArrival
     public string Display => ToString();
 
     public override string ToString()
-        => Minutes.Length == 0 ? String : string.Join(" & ", Minutes.OrderBy(x => x));
+        => Minutes.Length == 0 ? Empty : string.Join(" & ", Minutes.OrderBy(x => x));
 
-    public const string String = "...";
+    public const string Empty = "...";
 }
 
 /// <summary>

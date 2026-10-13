@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:background="?attr/colorSurface"
+    android:layout_width="match_parent"
+    android:layout_height="68dp"
+    android:layout_margin="4dp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/idContainer"
+        android:layout_width="80dp"
+        android:layout_height="match_parent"
+        app:layout_constraintLeft_toLeftOf="parent">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/id"
+            android:text="021B"
+            android:textSize="@dimen/text_lg"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnPrimarySurface"
+            android:background="?attr/colorPrimarySurface"
+            android:gravity="center"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+        />
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/title"
+        android:text="Description"
+        android:textSize="@dimen/text_sm"
+        android:textStyle="normal"
+        android:textColor="?attr/colorOnSurface"
+        android:layout_marginStart="@dimen/dp_10"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintLeft_toRightOf="@id/idContainer"
+    />
+            
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/subtitle"
+        android:text="Description"
+        android:textSize="@dimen/text_sm"
+        android:textStyle="normal"
+        android:textColor="?attr/colorOnSurface"
+        android:layout_marginStart="@dimen/dp_10"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintLeft_toRightOf="@id/idContainer"
+        app:layout_constraintTop_toBottomOf="@id/title"
+    />
+</androidx.constraintlayout.widget.ConstraintLayout>

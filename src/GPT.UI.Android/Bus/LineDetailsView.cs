@@ -1,4 +1,5 @@
 ﻿using AndroidX.RecyclerView.Widget;
+using Google.Android.Material.Divider;
 using Google.Android.Material.FloatingActionButton;
 using Google.Android.Material.TextView;
 using GPT.Abstractions;
@@ -6,17 +7,26 @@ using GPT.UI.Android.Common;
 using GPT.UI.Android.Components;
 using ReactiveUI;
 using System.Globalization;
-
 namespace GPT.Bus;
 
 using View = Android.Views.View;
 
-public class LineDetailsView : FragmentBase<LineDetailsViewModel>
+public sealed class LineDetailsView : FragmentBase<LineDetailsViewModel>, IViewIsLoading
 {
     private readonly SourceList<TimeWrapper> _times = new();
 
-    public LineDetailsView() : base(R.Layout.linedetailsview)
+    public IObservable<bool> IsLoading { get; }
+
+    public LineDetailsView() : base(R.Layout.Bus_LineDetailsView)
     {
+        IsLoading = Observable
+            .CombineLatest(new[]{
+                ViewModel!.GetLine.IsExecuting,
+                ViewModel!.GetRoutes.IsExecuting,
+                ViewModel!.GetSchedules.IsExecuting,
+                ViewModel!.GetStops.IsExecuting
+            })
+            .Select(executions => executions.Any(x => x));
     }
 
     private BottomSheetMenu<IId>? bottomMenu;
@@ -24,16 +34,23 @@ public class LineDetailsView : FragmentBase<LineDetailsViewModel>
     private MaterialTextView? textView;
     private RecyclerView? recyclerView;
 
+
     public override void OnCreateView(View view, Bundle? savedInstanceState, CompositeDisposable disposables)
     {
         var context = view.Context!;
 
-        bottomMenu = new();
+        bottomMenu ??= new();
         recyclerView = view.FindViewById<RecyclerView>(R.Id.recyclerView)!;
         textView = view.FindViewById<MaterialTextView>(R.Id.textView)!;
         fab = view.FindViewById<ExtendedFloatingActionButton>(R.Id.fab)!;
 
         recyclerView.Setup(context);
+        recyclerView.AddItemDecoration(new MaterialDividerItemDecoration(Context!, LinearLayoutManager.Vertical)
+        {
+            LastItemDecorated = false,
+            DividerInsetStart = 16.ToDp(Resources.DisplayMetrics!),
+            DividerInsetEnd = 16.ToDp(Resources.DisplayMetrics!)
+        });
         recyclerView.ConnectFab(fab, false);
 
         fab.Events().Click.Subscribe(_ => bottomMenu.ShowNow(ChildFragmentManager, "bottomMenu"));
@@ -55,14 +72,18 @@ public class LineDetailsView : FragmentBase<LineDetailsViewModel>
             .SelectMany(static schedules => schedules)
             .Subscribe(schedule => bottomMenu.Add(new(schedule.Id, schedule.Description, schedulesGroup)));
 
-        var stopAdapter = ViewModel!.Stops.ToRecyclerAdapter(
-            resource: R.Layout.linedetailsview_stop,
-            onBind: (v, item, d) => v.FindViewById<TextView>(R.Id.textView)!.Text = item.Description,
+        var stopAdapter = ViewModel!.Stops.Connect().RefCount().ObserveOnMain().ToRecyclerAdapter(
+            resource: R.Layout.Bus_LineDetailsView_Stop,
+            onBind: (v, item, d) =>
+            {
+                v.FindViewById<TextView>(R.Id.order)!.Text = (ViewModel.Stops.Items.IndexOf(item) + 1).ToString();
+                v.FindViewById<TextView>(R.Id.title)!.Text = item.Description;
+            },
             clickedItem: stop => Services.Resolve<INavigationHost>().NavigateToStop(stop.Id));
 
         var timeAdapter = _times
             .Connect()
-            .ToRecyclerAdapter(R.Layout.linedetailsview_time, (v, item, d) => ((TextView)v).Text = item);
+            .ToRecyclerAdapter(R.Layout.Bus_LineDetailsView_Time, (v, item, d) => ((TextView)v).Text = item);
 
         // Act when the selected item changes.
         ViewModel
@@ -123,7 +144,7 @@ public class LineDetailsView : FragmentBase<LineDetailsViewModel>
         });
     }
 
-    private class TimeWrapper
+    private sealed class TimeWrapper
     {
         public TimeWrapper(TimeOnly time) => Time = time.ToString(CultureInfo.InvariantCulture.DateTimeFormat);
 

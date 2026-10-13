@@ -9,25 +9,35 @@ namespace GPT.Bus;
 
 using static GPT.Bus.StopDetailsViewModel;
 
-public class StopDetailsView : FragmentBase<StopDetailsViewModel>
+public sealed class StopDetailsView : FragmentBase<StopDetailsViewModel>, IViewIsLoading
 {
-    public StopDetailsView() : base(R.Layout.stopdetailsview)
-    {
-    }
-
     private RecyclerAdapter<RouteViewModel>? routeAdapter;
+
+    public IObservable<bool> IsLoading { get; }
+
+    public StopDetailsView() : base(R.Layout.Bus_StopDetailsView)
+    {
+        IsLoading = Observable
+            .CombineLatest(new[]{
+                ViewModel!.GetStop.IsExecuting,
+                ViewModel!.GetRoutes.IsExecuting,
+                ViewModel!.GetArrivals.IsExecuting
+            })
+            .Select(executions => executions.Any(x => x));
+    }
 
     public override void OnCreateView(View view, Bundle? savedInstanceState, CompositeDisposable disposables)
     {
         routeAdapter ??= ViewModel!.Routes.ToRecyclerAdapter(
-            resource: R.Layout.stopdetailsview_route,
+            resource: R.Layout.Bus_StopDetailsView_Route,
             onBind: (v, item, d) =>
             {
-                var view = v.FindViewById<TextView>(R.Id.textView)!;
-                var name = $"{item.Route.Name}: {item.Route.Description}";
+                v.FindViewById<TextView>(R.Id.id)!.Text = item.Route.Name;
+                v.FindViewById<TextView>(R.Id.title)!.Text = item.Route.Description;
+                var subtitle = v.FindViewById<TextView>(R.Id.subtitle)!;
 
                 item.WhenAnyValue(x => x.Arrival)
-                    .Subscribe(arrival => view.Text = $"{name}\n{arrival?.ToString() ?? RouteArrival.String}")
+                    .Subscribe(arrival => subtitle.Text = arrival?.Display ?? RouteArrival.Empty)
                     .DisposeWith(d);
             },
             clickedItem: item => Services.Resolve<INavigationHost>().NavigateToLine(item!.Route.LineId));
@@ -36,7 +46,9 @@ public class StopDetailsView : FragmentBase<StopDetailsViewModel>
         recycler.Setup(view);
         recycler.AddItemDecoration(new MaterialDividerItemDecoration(Context!, LinearLayoutManager.Vertical)
         {
-            LastItemDecorated = false
+            LastItemDecorated = false,
+            DividerInsetStart = 16.ToDp(Resources.DisplayMetrics!),
+            DividerInsetEnd = 16.ToDp(Resources.DisplayMetrics!)
         });
         recycler.SetAdapter(routeAdapter);
     }

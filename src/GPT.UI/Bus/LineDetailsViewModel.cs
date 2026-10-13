@@ -6,7 +6,7 @@ public class LineDetailsViewModel : ViewModelBase, IViewModelTitle
 {
     private readonly SourceList<Stop> _stops = new();
 
-    public LineDetailsViewModel(IBusClient client, IStorage storage)
+    public LineDetailsViewModel(IBusClient client, ICacheStorage storage)
     {
         // Line
         GetLine = ReactiveCommand.CreateFromObservable<string, Line>(
@@ -17,10 +17,13 @@ public class LineDetailsViewModel : ViewModelBase, IViewModelTitle
         GetLine.Subscribe(line =>
         {
             Line = line;
-            Title = $"{line!.Name}: {line!.Description}";
             GetRoutes!.Invoke(line);
             GetSchedules!.Invoke(line);
         });
+
+        Title = this.WhenAnyValue(x => x.Line)
+            .WhereNotNull()
+            .Select(line => $"{line!.Name}: {line!.Description}");
 
         // Routes
         GetRoutes = ReactiveCommand.CreateFromObservable<Line, Route[]>(
@@ -45,6 +48,7 @@ public class LineDetailsViewModel : ViewModelBase, IViewModelTitle
             .WhenCondition(route.StopIds.Length is 0, stops =>
             {
                 route.StopIds = stops.Select(static s => s.Id).ToArray();
+                storage.Set(stops);
                 route.Store(storage);
             }));
 
@@ -61,13 +65,14 @@ public class LineDetailsViewModel : ViewModelBase, IViewModelTitle
             .WhenCondition(line.SchedulelIds.Length is 0, schedules =>
             {
                 line.SchedulelIds = schedules.Select(static s => s.Id).ToArray();
+                storage.Set(schedules);
                 line.Store(storage);
             }));
 
         GetSchedules.Subscribe(
             schedules => Schedules = schedules);
 
-        // Get Routes when selection changes.
+        // Find Routes when selection changes.
         this.WhenAnyValue(x => x.Selected)
             .SelectT0()
             .InvokeCommand(GetStops);
@@ -84,7 +89,10 @@ public class LineDetailsViewModel : ViewModelBase, IViewModelTitle
             GetSchedules.ThrownExceptions,
             GetStops.ThrownExceptions,
         })
-        .Subscribe();
+        .Subscribe(ex=>
+        {
+
+        });
     }
 
     public ReactiveCommand<string, Line> GetLine { get; }
@@ -107,11 +115,7 @@ public class LineDetailsViewModel : ViewModelBase, IViewModelTitle
     [Reactive]
     public Schedule[]? Schedules { get; private set; }
 
-    [Reactive]
-    public string? Title { get; private set; }
+    public IObservable<string?> Title { get; }
 
-    public IObservable<IChangeSet<Stop>> Stops => _stops
-        .Connect()
-        .ObserveOnMain()
-        .RefCount();
+    public IObservableList<Stop> Stops => _stops;
 }

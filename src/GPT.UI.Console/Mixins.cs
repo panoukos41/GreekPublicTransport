@@ -16,17 +16,17 @@ public static class Mixins
         ProgressContext context = null!;
         IDisposable disposable = null!;
 
-        var observable = Observable.Create<ProgressContext>(obs =>
+        var observable = Observable.Create<ProgressContext>((Func<IObserver<ProgressContext>, IDisposable>)(obs =>
         {
-            TaskCompletionSource<None> tsk = new();
+            TaskCompletionSource<GPT.Void> tsk = new();
             obj.StartAsync(async ctx =>
             {
                 obs.OnNext(ctx);
                 await tsk.Task;
                 obs.OnCompleted();
             });
-            return Disposable.Create(() => tsk.SetResult(None.Value));
-        });
+            return Disposable.Create((Action)(() => tsk.SetResult((GPT.Void)GPT.Void.Value)));
+        }));
 
         disposable = observable.Subscribe(ctx => context = ctx);
 
@@ -45,18 +45,18 @@ public static class Mixins
         StatusContext context = null!;
         IDisposable disposable = null!;
 
-        var observable = Observable.Create<StatusContext>(obs =>
+        var observable = Observable.Create<StatusContext>((Func<IObserver<StatusContext>, IDisposable>)(obs =>
         {
-            TaskCompletionSource<None> tsk = new();
+            TaskCompletionSource<GPT.Void> tsk = new();
             obj.StartAsync(status, async ctx =>
             {
                 obs.OnNext(ctx);
                 await tsk.Task;
                 obs.OnCompleted();
             });
-            return Disposable.Create(() =>
-                tsk.SetResult(None.Value));
-        });
+            return Disposable.Create((Action)(() =>
+                tsk.SetResult((GPT.Void)GPT.Void.Value)));
+        }));
 
         disposable = observable.Subscribe(ctx => context = ctx);
 

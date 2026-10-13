@@ -1,5 +1,4 @@
 ﻿using P41.Navigation;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
 namespace GPT.Bus;
@@ -9,7 +8,7 @@ public class StopDetailsViewModel : ViewModelBase, IViewModelTitle
     private readonly SourceList<RouteViewModel> _routes = new();
     private readonly Subject<Unit> _routesReSort = new();
 
-    public StopDetailsViewModel(IBusClient client, IStorage storage)
+    public StopDetailsViewModel(IBusClient client, ICacheStorage storage)
     {
         // Stop
         GetStop = ReactiveCommand.CreateFromObservable<string, Stop>(
@@ -20,9 +19,12 @@ public class StopDetailsViewModel : ViewModelBase, IViewModelTitle
         GetStop.Subscribe(stop =>
         {
             Stop = stop;
-            Title = stop.Description;
             GetRoutes!.Invoke(stop);
         });
+
+        Title = this.WhenAnyValue(x => x.Stop)
+            .WhereNotNull()
+            .Select(stop => stop.Description.ToString());
 
         // Routes
         GetRoutes = ReactiveCommand.CreateFromObservable<Stop, Route[]>(
@@ -64,7 +66,7 @@ public class StopDetailsViewModel : ViewModelBase, IViewModelTitle
             {
                 foreach (var route in routes)
                 {
-                    route.Arrival = dict.ContainsKey(route.Id) ? dict[route.Id] : null;
+                    route.Arrival = dict.ContainsKey(route.Route.Id) ? dict[route.Route.Id] : null;
                 }
             });
             _routesReSort.OnNext(Unit.Default);
@@ -76,7 +78,7 @@ public class StopDetailsViewModel : ViewModelBase, IViewModelTitle
             GetStop.Invoke(r[2]!).DisposeWith(d);
 
             // todo: In the future provide settings for the timer.
-            // Get arrivals every X seconds.
+            // Find arrivals every X seconds.
             Observable
                 .Interval(TimeSpan.FromSeconds(20))
                 .ObserveOnTaskpool()
@@ -106,8 +108,7 @@ public class StopDetailsViewModel : ViewModelBase, IViewModelTitle
     [Reactive]
     public Stop? Stop { get; private set; }
 
-    [Reactive]
-    public string? Title { get; private set; }
+    public IObservable<string?> Title { get; private set; }
 
     public IObservable<IChangeSet<RouteViewModel>> Routes => _routes
         .Connect()
@@ -116,20 +117,18 @@ public class StopDetailsViewModel : ViewModelBase, IViewModelTitle
         .ObserveOnMain()
         .RefCount();
 
-    public record RouteViewModel : Entity<RouteId>
+    public record RouteViewModel : ReactiveRecord //Entity<RouteId>
     {
         private RouteArrival? _arrival;
 
-        [SetsRequiredMembers]
-        public RouteViewModel(Route route) : base(route.Id) => Route = route;
+        public RouteViewModel(Route route) => Route = route;
 
         public Route Route { get; }
 
         public RouteArrival? Arrival
         {
             get => _arrival;
-            //set => this.RaiseAndSetIfChanged(ref _arrival, value);
-            set => _arrival = value;
+            set => this.RaiseAndSetIfChanged(ref _arrival, value);
         }
 
         public int Order => Arrival?.Minutes[0] ?? 9999;

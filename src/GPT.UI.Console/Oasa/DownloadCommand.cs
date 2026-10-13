@@ -4,6 +4,7 @@ using Flurl.Http;
 using GPT.Bus;
 using ReactiveUI;
 using System.ComponentModel;
+using System.Diagnostics;
 
 namespace GPT.UI.Console.Oasa;
 
@@ -59,27 +60,27 @@ public sealed class DownloadCommand : AsyncCommand<DownloadCommandOptions>
         var (_, d) = AnsiConsole.Status().Start("[bold]Downloading Oasa data![/]");
         var startTime = DateTime.Now;
 
-        // Get lines
+        // Find lines
         var lines = await DownloadLines();
 
-        // Get routes.
+        // Find routes.
         if (options.Routes || options.Stops)
         {
             var routes = await DownloadRoutes(lines);
 
-            // Get stops.
+            // Find stops.
             if (options.Stops)
             {
                 await DownloadStops(routes);
             }
         }
 
-        // Get schedules
+        // Find schedules
         if (options.Schedules /*|| options.Timetables*/)
         {
             var schedules = await DownloadSchedules(lines);
 
-            //// Get timetables
+            //// Find timetables
             //if (options.Timetables)
             //{
             //    await DownloadTimetables(schedules);
@@ -231,13 +232,13 @@ public static class Extensions
     public static IObservable<TimeSpan> Time<T>(this IObservable<T> observable)
         => Observable.Create<TimeSpan>(o =>
         {
-            var now = DateTime.Now;
+            var now = Stopwatch.GetTimestamp();
 
             var sub = observable.Subscribe(
                 onNext: _ => { },
                 onCompleted: () =>
                 {
-                    var elapsed = DateTime.Now - now;
+                    var elapsed = Stopwatch.GetElapsedTime(now);
                     o.OnNext(elapsed);
                     o.OnCompleted();
                 });

@@ -17,11 +17,16 @@ public interface IViewAction
 }
 
 /// <summary>
-/// View secondary actions.
+/// View secondary viewActions.
 /// </summary>
 public interface IViewActions
 {
     ViewAction[] Actions { get; }
+
+    public void Deconstruct(out ViewAction[] actions)
+    {
+        actions = Actions;
+    }
 }
 
 public sealed class ViewAction
