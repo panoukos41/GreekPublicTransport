@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup>
+    <PackageVersion Include="NewBitLabs.Cake" Version="1.2.1" />
+  </ItemGroup>
+</Project>

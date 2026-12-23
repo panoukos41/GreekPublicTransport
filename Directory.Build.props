@@ -1,0 +1,16 @@
+<Project Sdk="NewBitLabs.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1416;CS1591;CA1422;CS8619</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Authors>Panagiotis Athanasiou</Authors>
+    <OrganizationUrl>https://github.com/panoukos41</OrganizationUrl>
+    <RepositoryName>GreekPublicTransport</RepositoryName>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryLicense>Apache-2.0</RepositoryLicense>
+    <RepositoryDescription>Consolidate and modernize Greek public transport information and applications.</RepositoryDescription>
+    <RepositoryTags></RepositoryTags>
+    <Year>2026</Year>
+  </PropertyGroup>
+</Project>
