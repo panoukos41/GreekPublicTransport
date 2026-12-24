@@ -1,0 +1,22 @@
+name: Renovate
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: 0 6 1 * *
+permissions:
+  contents: read
+jobs:
+  renovate:
+    if: github.repository_owner == 'panoukos41'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Renovate
+        uses: newbitlabs/actions/renovate@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
+        with:
+          token: ${{ secrets.RENOVATE_TOKEN || github.token }}
+          project-url: ${{ vars.DEPENDENCIES_PROJECT_URL }}
+          project-token: ${{ secrets.PROJECT_TOKEN }}
