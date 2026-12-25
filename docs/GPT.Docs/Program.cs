@@ -9,6 +9,15 @@ builder.Services.AddDocSite(() => new DocSiteOptions
     CanonicalBaseUrl = "https://gpt.apps.panoukos41.com",
     GitHubUrl = "https://github.com/panoukos41/GreekPublicTransport",
     HeaderContent = """<a href="/">Greek Public Transport</a>""",
+    Favicons = new()
+    {
+        Icons =
+        [
+            new("/images/icon.svg"),
+            new("/images/icon.png") { Sizes = "512x512" },
+            new("/images/icon.png") { Rel = "apple-touch-icon" },
+        ],
+    },
 });
 
 var app = builder.Build();

@@ -4,6 +4,8 @@ description: Lines, stops, timetables and live arrivals for the buses of Athens 
 uid: home
 ---
 
+![Greek Public Transport](/images/feature-graphic.png)
+
 An open-source Android app for the buses of Athens, with data from OASA:
 
 - every line with its routes, stops and timetable, and the next departure highlighted;
