@@ -13,7 +13,7 @@ builder.Services.AddDocSite(() => new DocSiteOptions
     {
         Icons =
         [
-            new("/images/icon.svg"),
+            new("/images/favicon.svg"),
             new("/images/icon.png") { Sizes = "512x512" },
             new("/images/icon.png") { Rel = "apple-touch-icon" },
         ],
