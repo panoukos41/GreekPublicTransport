@@ -1,0 +1,50 @@
+name: Docs
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - docs/**
+      - cake.cs
+      - .github/workflows/docs.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: newbitlabs/actions/setup-dotnet@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
+
+      - name: Cake File
+        uses: newbitlabs/actions/cake-file@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
+        with:
+          target: docs
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: artifacts/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
