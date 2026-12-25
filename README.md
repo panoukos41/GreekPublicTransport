@@ -1,4 +1,4 @@
-# <img src="docs/GPT.Docs/wwwroot/images/icon.png" alt="" width="40" align="top" /> Greek Public Transport
+# <img src="docs/GPT.Docs/wwwroot/images/favicon.svg" alt="" width="40" align="top" /> Greek Public Transport
 
 Lines, stops, timetables and live arrivals for the buses of Athens (OASA). Android 13 or later.
 
