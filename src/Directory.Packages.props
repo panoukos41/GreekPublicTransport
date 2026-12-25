@@ -2,7 +2,7 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Packages.props, $(MSBuildThisFileDirectory)..))" />
 
   <ItemGroup>
-    <PackageVersion Include="Goo.Android" Version="0.34.1" />
+    <PackageVersion Include="Goo.Android" Version="0.34.3" />
     <PackageVersion Include="Goo.Widgets" Version="0.25.0" />
     <PackageVersion Include="Fisher" Version="2.3.0" />
     <PackageVersion Include="Flurl.Http" Version="4.0.2" />
