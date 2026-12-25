@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsDeployable>true</IsDeployable>
+  </PropertyGroup>
+
+  <!-- Android Properties: Goo draws with Vulkan 1.3, which needs Android 13 (API 33). -->
+  <PropertyGroup>
+    <SupportedOSPlatformVersion>33</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <ApplicationId>com.panoukos41.apps.gpt</ApplicationId>
+    <ApplicationTitle>Greek Public Transport</ApplicationTitle>
+    <UseNativeHttpHandler>false</UseNativeHttpHandler>
+    <EmulatorExtraArguments>-no-snapshot-load -memory 4096</EmulatorExtraArguments>
+    <BootTimeoutSeconds>900</BootTimeoutSeconds>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Goo.Android" />
+    <PackageReference Include="Goo.Widgets" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <!-- Goo has its own Button, ListView, ...: the Android widgets are not imported. -->
+  <ItemGroup>
+    <Using Remove="Android.Widget" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GPT.UI\GPT.UI.csproj" />
+  </ItemGroup>
+
+  <!--
+    versionName: the MinVer version. versionCode: major (0-20), minor (0-99), patch (0-99), then the first number of the
+    pre-release (0-9998), the run number of a CI pre-release, or 9999 for a release: 1.2.3-dev.4 and 1.2.3-dev.4.7 are 102030004, 1.2.3 is 102039999.
+    A value set before Android's defaults (project body, command line) wins.
+  -->
+  <PropertyGroup>
+    <_GptApplicationDisplayVersion>$(ApplicationDisplayVersion)</_GptApplicationDisplayVersion>
+    <_GptApplicationVersion>$(ApplicationVersion)</_GptApplicationVersion>
+  </PropertyGroup>
+
+  <Target Name="GptAndroidVersion" DependsOnTargets="MinVer" BeforeTargets="_GetAndroidPackageName">
+    <PropertyGroup Condition="'$(MinVerVersion)' != ''">
+      <_GptPreRelease>9999</_GptPreRelease>
+      <_GptPreRelease Condition="'$(MinVerPreRelease)' != ''">$([System.Text.RegularExpressions.Regex]::Match('$(MinVerPreRelease)', '\d+').Value)</_GptPreRelease>
+      <_GptPreRelease Condition="'$(_GptPreRelease)' == ''">0</_GptPreRelease>
+      <ApplicationDisplayVersion Condition="'$(_GptApplicationDisplayVersion)' == ''">$(MinVerVersion)</ApplicationDisplayVersion>
+      <ApplicationVersion Condition="'$(_GptApplicationVersion)' == ''">$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($(MinVerMajor), 100000000)), $([MSBuild]::Multiply($(MinVerMinor), 1000000)))), $([MSBuild]::Add($([MSBuild]::Multiply($(MinVerPatch), 10000)), $(_GptPreRelease)))))</ApplicationVersion>
+      <!-- 0.0.0-dev of a repo with no commits: Android needs at least 1 -->
+      <ApplicationVersion Condition="'$(ApplicationVersion)' == '0'">1</ApplicationVersion>
+    </PropertyGroup>
+    <Error Condition="'$(MinVerVersion)' != '' and '$(_GptApplicationVersion)' == '' and ($(MinVerMajor) &gt; 20 or $(MinVerMinor) &gt; 99 or $(MinVerPatch) &gt; 99 or ('$(MinVerPreRelease)' != '' and $(_GptPreRelease) &gt; 9998))"
+           Text="Version $(MinVerVersion) does not fit the versionCode: major 0-20, minor 0-99, patch 0-99, pre-release 0-9998." />
+  </Target>
+
+</Project>

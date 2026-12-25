@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Fisher" />
+    <PackageReference Include="Flurl.Http" />
+    <PackageReference Include="NewBitLabs.Primitives" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GPT.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,8 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Build.props, $(MSBuildThisFileDirectory)..))" />
+
+  <ItemGroup>
+    <Using Include="System.Collections.Immutable" />
+    <Using Include="NewBitLabs.Primitives" />
+  </ItemGroup>
+</Project>

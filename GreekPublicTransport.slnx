@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/.github/workflows/">
+    <File Path=".github/workflows/docs.yaml" />
+    <File Path=".github/workflows/publish.yaml" />
+    <File Path=".github/workflows/pull_request.yaml" />
+    <File Path=".github/workflows/renovate.yaml" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/Directory.Build.props" />
+    <File Path="docs/Directory.Packages.props" />
+    <Project Path="docs/GPT.Docs/GPT.Docs.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <File Path="test/Directory.Build.props" />
+    <File Path="test/Directory.Packages.props" />
+    <Project Path="test/GPT.Tests/GPT.Tests.csproj" />
+    <Project Path="test/GPT.UI.Tests/GPT.UI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <File Path="src/Directory.Build.props" />
+    <File Path="src/Directory.Packages.props" />
+    <Project Path="src/GPT.UI.Android/GPT.UI.Android.csproj">
+      <Deploy />
+    </Project>
+    <Project Path="src/GPT.UI.Console/GPT.UI.Console.csproj" />
+    <Project Path="src/GPT.UI/GPT.UI.csproj" />
+    <Project Path="src/GPT/GPT.csproj" />
+  </Folder>
+</Solution>

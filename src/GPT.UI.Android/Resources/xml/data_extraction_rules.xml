@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup and device transfer keep the user file (bookmarks) only; the bus data loads again. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <include domain="file" path="gpt.user.sqlite3" />
+  </cloud-backup>
+  <device-transfer>
+    <include domain="file" path="gpt.user.sqlite3" />
+  </device-transfer>
+</data-extraction-rules>
