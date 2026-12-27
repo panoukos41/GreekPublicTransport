@@ -15,11 +15,18 @@ An open-source Android app for the buses of Athens, with data from OASA:
 
 ## Download
 
-[Get it on Google Play](https://play.google.com/store/apps/details?id=com.panoukos41.apps.gpt). Needs Android 13 or later.
+The app is in open testing on Google Play: anyone can install it, no invitation needed. Needs Android 13 or later.
+
+- **On the phone:** open [Greek Public Transport on Google Play](https://play.google.com/store/apps/details?id=com.panoukos41.apps.gpt) and tap **Install**.
+- **From a browser:** open the [testing page](https://play.google.com/apps/testing/com.panoukos41.apps.gpt), sign in with the Google account of the phone, join the test, then install the app from Google Play.
+
+To leave the test, open the testing page again.
+
+Found a problem or have an idea? [Open an issue](https://github.com/panoukos41/GreekPublicTransport/issues) on GitHub, or from **Issues** in the settings of the app.
 
 ## Source code
 
-The app is open source under the Apache 2.0 licence: [github.com/panoukos41/GreekPublicTransport](https://github.com/panoukos41/GreekPublicTransport). Issues and ideas are welcome there.
+The app is open source under the Apache 2.0 licence: [github.com/panoukos41/GreekPublicTransport](https://github.com/panoukos41/GreekPublicTransport).
 
 ## Privacy
 

@@ -37,7 +37,7 @@ If Android backup is on for your phone, Android includes the bookmarks file in y
 
 ## Links
 
-Links in the app's settings (the source code, the open-source licences) open in your browser. The sites they open have their own policies.
+Links in the app's settings (the source code, the issues, the open-source licences) open in your browser. The sites they open have their own policies.
 
 ## Children
 
