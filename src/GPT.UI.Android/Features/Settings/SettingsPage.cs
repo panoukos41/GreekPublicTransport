@@ -10,12 +10,13 @@ using R3;
 namespace GPT.UI.Android.Features.Settings;
 
 /// <summary>
-/// The settings page: the OASA data (load it again, or delete it with a second tap), about the app (its version and
-/// its source code) and the open-source libraries and icon it ships with their licences; a link opens in the browser.
+/// The settings page: the OASA data (load it again, or delete it with a second tap), about the app (its version,
+/// its source code and its issues) and the open-source libraries and icon it ships with their licences; a link opens in the browser.
 /// </summary>
 public sealed class SettingsPage : AppCell
 {
     private const string SourceUrl = "https://github.com/panoukos41/GreekPublicTransport";
+    private const string IssuesUrl = $"{SourceUrl}/issues";
 
     private static readonly string Version = typeof(SettingsPage).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "";
@@ -76,7 +77,8 @@ public sealed class SettingsPage : AppCell
 
         children.Add(Header(theme, "About"));
         children.Add(Item(theme, "Greek Public Transport", Version, null));
-        children.Add(Item(theme, "Source code", "github.com/panoukos41/GreekPublicTransport", () => Links.Open(SourceUrl), last: true));
+        children.Add(Item(theme, "Source code", "github.com/panoukos41/GreekPublicTransport", () => Links.Open(SourceUrl)));
+        children.Add(Item(theme, "Issues", "Report a problem or suggest an idea on GitHub", () => Links.Open(IssuesUrl), last: true));
 
         children.Add(Header(theme, "Open-source licences"));
         for (var i = 0; i < Licence.All.Length; i++)
