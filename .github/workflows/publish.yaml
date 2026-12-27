@@ -1,0 +1,58 @@
+name: Publish
+on:
+  push:
+    tags:
+      - v[0-9]+.[0-9]+.[0-9]+
+  # From any branch to the testing track picked
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Google Play testing track
+        type: choice
+        options: [internal, closed]
+        default: internal
+      prerelease:
+        description: Pre-release identifiers, e.g. preview; the run number and commit height follow, e.g. 1.2.4-preview.17.5
+        type: string
+        default: dev
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Tag runs only; a workflow_dispatch run passes
+      - name: Enforce Tag on Main
+        uses: newbitlabs/actions/enforce-tag-on-branch@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
+
+      # Workload identity federation: sets GOOGLE_APPLICATION_CREDENTIALS for Play-Push
+      - name: Google Login
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Setup .NET
+        uses: newbitlabs/actions/setup-dotnet@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
+        with:
+          workload-restore: 'true'
+
+      # PreRelease (ApplyPreReleaseArgument in cake.cs): the chosen identifiers (dev on tag runs, where MinVer ignores them) and the run number,
+      # which the versionCode takes, e.g. 1.2.4-dev.17.5. A pushed tag goes to open testing, a manual run to the track picked; production is a promotion in the Play Console.
+      - name: Cake File
+        uses: newbitlabs/actions/cake-file@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_TRACK: ${{ github.event_name == 'push' && 'beta' || inputs.track == 'closed' && 'alpha' || 'internal' }}
+          PreRelease: ${{ inputs.prerelease || 'dev' }}.${{ github.run_number }}
+        with:
+          target: play-push

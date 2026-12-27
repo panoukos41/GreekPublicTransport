@@ -136,7 +136,6 @@ var playPush = Task("Play-Push")
         var applicationId = "com.panoukos41.apps.gpt";
         var bundle = GetFiles("publish/android/*-Signed.aab").Single().FullPath;
         var track = Argument("play-track", EnvironmentVariable("PLAY_TRACK") ?? "internal");
-        var status = Argument("play-status", EnvironmentVariable("PLAY_STATUS") ?? "completed");
 
         var credential = (await GoogleCredential.GetApplicationDefaultAsync()).CreateScoped(AndroidPublisherService.Scope.Androidpublisher);
         using var play = new AndroidPublisherService(new() { HttpClientInitializer = credential, ApplicationName = "GPT.Cake" });
@@ -148,17 +147,17 @@ var playPush = Task("Play-Push")
         if (progress.Exception is not null) throw new CakeException($"Upload of {bundle} failed", progress.Exception);
         var versionCode = upload.ResponseBody?.VersionCode ?? throw new CakeException("Google Play returned no versionCode");
 
-        var release = new TrackRelease { VersionCodes = [versionCode], Status = status };
+        var release = new TrackRelease { VersionCodes = [versionCode], Status = "completed" };
         await play.Edits.Tracks.Update(new Track { TrackValue = track, Releases = [release] }, applicationId, edit.Id, track).ExecuteAsync();
         await play.Edits.Commit(applicationId, edit.Id).ExecuteAsync();
 
-        Information("Google Play: versionCode {0} on {1} ({2})", versionCode, track, status);
+        Information("Google Play: versionCode {0} on {1}", versionCode, track);
         if (GitHubActions.IsRunningOnGitHubActions)
         {
             GitHubActions.Commands.SetStepSummary($"""
                 ### 📱 Google Play
 
-                versionCode `{versionCode}` on `{track}` ({status})
+                versionCode `{versionCode}` on `{track}`
                 """);
         }
     });
