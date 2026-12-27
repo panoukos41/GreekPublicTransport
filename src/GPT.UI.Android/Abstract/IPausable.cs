@@ -1,13 +1,13 @@
 namespace GPT.UI.Android.Abstract;
 
 /// <summary>
-/// A page that stops its work while it is not shown (under another page, closed and kept for reuse, the app in the
-/// background) and starts it again when it is. A page starts shown: it starts its work when it is mounted.
+/// A page that works only while it is shown, not under another page, closed and kept for reuse or with the app in the
+/// background. It does not start by itself: the navigator starts and pauses it.
 /// </summary>
 public interface IPausable
 {
     /// <summary>
-    /// The page is shown again: starts its work.
+    /// The page is shown, for the first time or again: starts its work.
     /// </summary>
     void Start();
 

@@ -49,20 +49,21 @@ public sealed class ShellCell : Cell
         var stack = Navigator.Stack;
         var insets = Insets();
 
-        // Every page of the stack and every kept page stays mounted, so a page keeps where it was scrolled; only the
-        // top one is shown. A new page slides in from the right.
+        // Every page of the stack and every kept page stays mounted, one over the other; only the top one is shown. The
+        // others keep their size (Display.None takes it): a list with no width forgets where it was scrolled. A new
+        // page slides in from the right.
         var shown = Navigator.Shown;
         var pages = new List<Blob>(stack.Count + Navigator.Kept.Count);
-        foreach (var page in stack.Concat(Navigator.Kept))
+        foreach (var page in stack.Concat(Navigator.Kept).Distinct())
         {
             var from = new Point(page == stack[0] ? 0 : 48, 0);
             pages.Add(new Column
             {
                 Key = page.Key,
-                FlexGrow = 1,
-                MinHeight = 0,
-                Display = page == shown ? Display.Flex : Display.None,
-                Children = [Mount(() => new Entrance(page.Create, from), page.Key)],
+                Position = PositionType.Absolute,
+                Inset = 0,
+                Visibility = page == shown ? Visibility.Visible : Visibility.Hidden,
+                Children = [Mount(() => new Entrance(page.Create, from, mounted: () => Navigator.Mounted(page)), page.Key)],
             });
         }
 
@@ -177,7 +178,7 @@ public sealed class ShellCell : Cell
     }
 
     // OASA is the provider's tab: its page is the root, it stays selected on every page opened from it, and a tap
-    // always goes back to the lines.
+    // always opens the lines.
     private Blob BottomBar(Theme? theme) => new Row
     {
         Height = 64,
@@ -187,7 +188,7 @@ public sealed class ShellCell : Cell
         BackgroundColor = theme?.GetColor("panel") ?? default,
         Children =
         [
-            Tab(theme, Icons.Lines, "OASA", Navigator.Home, selected: true),
+            Tab(theme, Icons.Lines, "OASA", Navigator.OpenLines, selected: true),
             Tab(theme, Icons.Search, "Search", OpenSearch),
             Tab(theme, Icons.Bookmarks, "Bookmarks", () => Overlay.Show(entry => new BookmarksDialog(_services, entry, Navigator, LoadSaved))),
         ],

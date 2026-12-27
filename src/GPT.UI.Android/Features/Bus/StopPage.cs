@@ -63,9 +63,6 @@ public sealed class StopPage : AppCell, IPausable
                     viewModel.Refreshing.AsUnitObservable(),
                     viewModel.ErrorMessage.AsUnitObservable())
                 .Subscribe(_ => Post(static () => { })));
-
-        RunOnPool(async ct => await viewModel.Load(_id, ct), latest: "load");
-        _timer = UpdateEvery();
     }
 
     /// <inheritdoc/>
@@ -73,7 +70,9 @@ public sealed class StopPage : AppCell, IPausable
     {
         if (_timer is not null) return;
 
-        Refresh();
+        // The first time the stop loads, with its arrivals.
+        if (_viewModel.Stop.Value is null) RunOnPool(async ct => await _viewModel.Load(_id, ct), latest: "load");
+        else Refresh();
         _timer = UpdateEvery();
     }
 

@@ -9,11 +9,11 @@ using GPT.UI.Android.Features.Settings;
 namespace GPT.UI.Android.Shell;
 
 /// <summary>
-/// The navigation stack of the shell: the root page (the lines) and the pages opened on top of it. The shell shows
-/// the top one; a page opens other pages through it. The pages closed with back stay mounted (the last five) and
-/// opening one of them again brings it back as it was; opening the page shown does nothing. A page that is
-/// <see cref="IPausable"/> pauses while it is not shown, and the page shown while the app is in the background. Use
-/// it on the UI thread only.
+/// The navigation stack of the shell: the root page (the lines), which is never closed, and the pages opened on top
+/// of it, the root again too. The shell shows the top one; a page opens other pages through it. The pages closed with
+/// back stay mounted (the last five) and opening one of them again brings it back as it was; opening the page shown
+/// does nothing. A page that is <see cref="IPausable"/> pauses while it is not shown, and the page shown while the
+/// app is in the background. Use it on the UI thread only.
 /// </summary>
 public sealed class Navigator
 {
@@ -37,7 +37,7 @@ public sealed class Navigator
     public Overlay Overlay { get; }
 
     /// <summary>
-    /// The pages from the root to the one shown.
+    /// The pages from the root to the one shown; the root is in it once for every time it was opened.
     /// </summary>
     public IReadOnlyList<ShellPage> Stack => _stack.Value;
 
@@ -60,24 +60,15 @@ public sealed class Navigator
 
         var closed = stack[^1];
         stack.RemoveAt(stack.Count - 1);
-        Keep(closed);
+        if (closed != stack[0]) Keep(closed);
         Changed(closed);
         return true;
     }
 
     /// <summary>
-    /// Goes back to the root page, the lines.
+    /// Opens the lines: the root page as it was, on top of the page shown.
     /// </summary>
-    public void Home()
-    {
-        var stack = _stack.Value;
-        if (stack.Count < 2) return;
-
-        var closed = stack[^1];
-        foreach (var page in stack.Skip(1)) Keep(page);
-        stack.RemoveRange(1, stack.Count - 1);
-        Changed(closed);
-    }
+    public void OpenLines() => Open(Stack[0]);
 
     public void OpenMasterLine(MasterLine master) => OpenMasterLine(master.Id, MasterLineViewModel.TitleOf(master));
 
@@ -109,14 +100,13 @@ public sealed class Navigator
     public void OpenSettings() => Open(new ShellPage(Location.Settings.Value, "Settings", _ => new SettingsPage(_services)));
 
     /// <summary>
-    /// Opens the page at <paramref name="location"/>, it shows <paramref name="title"/> until it is loaded; the lines
-    /// go back to the root.
+    /// Opens the page at <paramref name="location"/>, it shows <paramref name="title"/> until it is loaded.
     /// </summary>
     public void Open(Location location, string title)
     {
         switch (location)
         {
-            case Location.Oasa.Lines { Id: null }: Home(); break;
+            case Location.Oasa.Lines { Id: null }: OpenLines(); break;
             case Location.Oasa.Lines { Id: { } id }: OpenMasterLine(id, title); break;
             case Location.Oasa.Stops { Id: var id }: OpenStop(id, title); break;
             case Location.Settings: OpenSettings(); break;
@@ -138,6 +128,14 @@ public sealed class Navigator
         {
             if (saved.Split('\n', 2) is [var path, var title] && Location.TryParse(path, out var location)) Open(location, title);
         }
+    }
+
+    /// <summary>
+    /// The content of <paramref name="page"/> is mounted: it starts when it is the page shown.
+    /// </summary>
+    public void Mounted(ShellPage page)
+    {
+        if (page == Shown && !_paused) (page.Content as IPausable)?.Start();
     }
 
     /// <summary>
@@ -186,7 +184,7 @@ public sealed class Navigator
         if (_kept.Count > KeptPages) _kept.RemoveAt(0);
     }
 
-    // A new page is not created yet: it starts its work when it is mounted.
+    // A new page is not created yet: it starts when it is mounted.
     private void Changed(ShellPage hidden)
     {
         _stack.Notify();
