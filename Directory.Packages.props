@@ -1,6 +1,6 @@
 <Project>
   <ItemGroup>
     <PackageVersion Include="Google.Apis.AndroidPublisher.v3" Version="1.79.0.4359" />
-    <PackageVersion Include="NewBitLabs.Cake" Version="1.2.1" />
+    <PackageVersion Include="NewBitLabs.Cake" Version="1.3.0" />
   </ItemGroup>
 </Project>

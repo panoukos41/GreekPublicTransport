@@ -16,9 +16,9 @@ var preRelease = ApplyPreReleaseArgument(buildSettings);
 
 var target = Argument<string>("target");
 
-Information("Version: v{0}", GetInformationalVersion());
-
 if (VNext(target, autoIncrement: Argument("increment", "minor"))) return;
+
+Information("Version: v{0}", GetInformationalVersion());
 
 var renovate = AddRenovateTask();
 
@@ -94,10 +94,8 @@ var publishAndroid = Task("Publish-Android")
         string? file = null;
         if (!HasArgument("debug"))
         {
-            var keystore = EnvironmentVariable("ANDROID_KEYSTORE")
-                ?? throw new CakeException("Environment variable `ANDROID_KEYSTORE` was not provided; `--debug` signs with the debug key");
-            var alias = EnvironmentVariable("ANDROID_KEY_ALIAS")
-                ?? throw new CakeException("Environment variable `ANDROID_KEY_ALIAS` was not provided");
+            var keystore = RequireEnvironmentVariable("ANDROID_KEYSTORE", "`--debug` signs with the debug key");
+            var alias = RequireEnvironmentVariable("ANDROID_KEY_ALIAS");
             file = MakeAbsolute(File("artifacts/android/upload.keystore")).FullPath;
             EnsureDirectoryExists("artifacts/android");
             System.IO.File.WriteAllBytes(file, Convert.FromBase64String(keystore));
@@ -152,14 +150,11 @@ var playPush = Task("Play-Push")
         await play.Edits.Commit(applicationId, edit.Id).ExecuteAsync();
 
         Information("Google Play: versionCode {0} on {1}", versionCode, track);
-        if (GitHubActions.IsRunningOnGitHubActions)
-        {
-            GitHubActions.Commands.SetStepSummary($"""
-                ### 📱 Google Play
+        SetStepSummary($"""
+            ### 📱 Google Play
 
-                versionCode `{versionCode}` on `{track}`
-                """);
-        }
+            versionCode `{versionCode}` on `{track}`
+            """);
     });
 
 RunTarget(target);
