@@ -2,6 +2,6 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Packages.props, $(MSBuildThisFileDirectory)..))" />
 
   <ItemGroup>
-    <PackageVersion Include="Pennington.DocSite" Version="0.2.0" />
+    <PackageVersion Include="Pennington.DocSite" Version="0.2.1" />
   </ItemGroup>
 </Project>
